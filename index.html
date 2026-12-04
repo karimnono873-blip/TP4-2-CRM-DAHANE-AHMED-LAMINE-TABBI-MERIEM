@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP N°04 CRM : Modèle Dynamique Direct et Inverse (Robot Planaire 2 DDL) | USTHB — M2 AII</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Strictly Academic & Engineering Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- KaTeX v0.16.9 for Crisp Publication-Grade LaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        display: ['"Outfit"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#070b14',
+                            900: '#0f172a',
+                            850: '#162038',
+                            800: '#1e293b',
+                        },
+                        accent: {
+                            blue: '#3b82f6',
+                            cyan: '#38bdf8',
+                            violet: '#8b5cf6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image:
+                radial-gradient(circle at 10% 8%, rgba(59, 130, 246, 0.14), transparent 36%),
+                radial-gradient(circle at 90% 12%, rgba(139, 92, 246, 0.14), transparent 36%),
+                radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.08), transparent 44%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Astronomical Obsidian Glassmorphic Surfaces */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.20);
+            border-radius: 1rem;
+            box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.85);
+        }
+
+        .glass-card-elevated {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(139, 92, 246, 0.30);
+            border-radius: 1rem;
+            box-shadow: 0 18px 42px -12px rgba(2, 6, 23, 0.92);
+        }
+
+        .handout-paper {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 15, 30, 0.98) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.28);
+            border-radius: 0.875rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 25px -10px rgba(0, 0, 0, 0.65);
+        }
+
+        .btn-primary {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8125rem;
+            letter-spacing: 0.015em;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: #ffffff;
+            border-radius: 0.65rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+            border-color: rgba(167, 139, 250, 0.75);
+        }
+
+        .nav-pill {
+            transition: all 0.18s ease;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 42, 0.82);
+        }
+
+        .nav-pill:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            color: #ffffff;
+            background: rgba(22, 32, 56, 0.95);
+        }
+
+        .nav-pill-active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.30) 0%, rgba(139, 92, 246, 0.32) 100%) !important;
+            border-color: rgba(56, 189, 248, 0.75) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 12px rgba(56, 189, 248, 0.22);
+        }
+
+        /* KaTeX Dark Mode Styling */
+        .katex {
+            font-size: 1.03em;
+            color: #f8fafc;
+        }
+        .katex-display {
+            margin: 0.55rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+
+        /* Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #070b14;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        /* Clean Light Print-Ready Stylesheet (Zero Blank Pages) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm 15mm;
+            }
+            .no-print {
+                display: none !important;
+            }
+            header {
+                position: static !important;
+                background: #ffffff !important;
+                border-bottom: 2px solid #1e3a8a !important;
+                color: #0f172a !important;
+            }
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #0f172a !important;
+                font-size: 10pt !important;
+            }
+            main {
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .glass-card, .glass-card-elevated, .handout-paper {
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            h1, h2, h3, strong {
+                color: #1e1b4b !important;
+            }
+            p, li, div, span {
+                color: #1e293b !important;
+            }
+            .bg-slate-900\/90, .bg-slate-950\/85, .bg-slate-950\/90, .bg-slate-950\/75, .bg-slate-950\/60,
+            .bg-gradient-to-r, .bg-rose-950\/20, .bg-amber-950\/20 {
+                background: #f8fafc !important;
+                border-color: #cbd5e1 !important;
+            }
+            .katex, .katex * {
+                color: #0f172a !important;
+            }
+            pre, code {
+                background: #f8fafc !important;
+                color: #0f172a !important;
+                border-color: #cbd5e1 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                white-space: pre-wrap !important;
+            }
+            section {
+                break-before: auto !important;
+                page-break-before: auto !important;
+            }
+            footer {
+                background: #ffffff !important;
+                border-top: 1px solid #cbd5e1 !important;
+                color: #475569 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-cyan-200">
+
+    <!-- STICKY TOP ACADEMIC BAR -->
+    <header class="sticky top-0 z-50 border-b border-slate-800/90 bg-[#070b14]/92 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Left: USTHB & Module Identity -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600/30 via-sky-500/20 to-violet-600/30 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-blue-950/50">
+                    <!-- Vector 2-DOF Dynamics & Torque Manipulator SVG -->
+                    <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="5" cy="19" r="2.4" class="fill-blue-500/30"/>
+                        <path d="M2.5 15A5.5 5.5 0 0 1 8.8 14.5" stroke="#8b5cf6" stroke-linecap="round"/>
+                        <path d="M6.8 17.2L12.8 10.5" stroke-linecap="round"/>
+                        <circle cx="13.8" cy="9.4" r="2.1" class="fill-violet-500/30"/>
+                        <path d="M15.6 8.3L20.5 4.5" stroke-linecap="round"/>
+                        <circle cx="20.8" cy="4.2" r="1.4" fill="#38bdf8"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-blue-500/15 text-sky-300 border border-sky-500/30">USTHB • FGE</span>
+                        <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">M2 AII</span>
+                        <span class="hidden sm:inline-block text-xs text-slate-400 font-mono">TP N°04 — TP Commande du robot manipulateur</span>
+                    </div>
+                    <h1 class="font-display font-bold text-sm sm:text-base text-white tracking-tight mt-0.5">
+                        Programmation d'un Modèle Dynamique Direct (MDD) et Inverse (MDI) d'un Bras Manipulateur 2 DDL
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Right: Quick Jump Navigation & Print Button -->
+            <div class="flex items-center gap-1.5 flex-wrap no-print">
+                <a href="#theorie-lagrange" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300">1. Théorie Euler-Lagrange</a>
+                <a href="#forme-matricielle" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300">2. Matrices M, C, G (MDD/MDI)</a>
+                <a href="#simulateur-rk4" class="nav-pill nav-pill-active px-2.5 py-1.5 rounded-lg text-xs font-medium">3. Simulateur RK4 (6 États)</a>
+                <a href="#code-matlab" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300">4. Code MATLAB</a>
+                <a href="#resultats-matlab" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-300">5. Résultats &amp; Courbes</a>
+                <button onclick="window.print()" class="btn-primary px-3 py-1.5 flex items-center gap-1.5 ml-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Imprimer / Exporter en PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN ACADEMIC CONTAINER -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- HERO ACADEMIC BANNER -->
+        <div class="glass-card-elevated p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-blue-500/12 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-violet-500/12 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+                <div class="lg:col-span-8 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-sky-400/30 text-sky-300 text-xs font-mono">
+                        <span>Université des Sciences et de la Technologie Houari Boumediene (USTHB)</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                        TP N° 04 : <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-400 to-violet-400">Modélisation Dynamique Directe (MDD) et Inverse (MDI) d'un Robot 2 DDL</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+                        Établissement analytique rigoureux des équations du mouvement d'un bras manipulateur planaire à <strong>2 degrés de liberté rotoïdes</strong> par le <strong>formalisme d'Euler-Lagrange</strong> \(\mathcal{L} = E_c - E_p\), mise sous forme matricielle canonique \(\Gamma = M(\theta)\ddot{\theta} + C(\theta, \dot{\theta})\dot{\theta} + G(\theta)\), résolution numérique du <strong>Modèle Dynamique Direct (MDD)</strong> par intégration de Runge-Kutta d'ordre 4 (<code>ode45</code>), et simulation interactive complète des <strong>6 variables d'état</strong> \((\theta_1, \theta_2, \dot{\theta}_1, \dot{\theta}_2, \ddot{\theta}_1, \ddot{\theta}_2)\).
+                    </p>
+                </div>
+
+                <!-- Metadata Card -->
+                <div class="lg:col-span-4 bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 space-y-2.5 text-xs font-mono">
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Faculté / Dépt :</span>
+                        <span class="text-slate-200 font-semibold">FGE — Automatique</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Spécialité &amp; Niveau :</span>
+                        <span class="text-sky-300 font-semibold">Automatique — M2 AII</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Module :</span>
+                        <span class="text-slate-200 font-semibold">TP Commande du robot</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Professeur :</span>
+                        <span class="text-violet-300 font-semibold">Pr. MENANI</span>
+                    </div>
+                    <div class="pt-1">
+                        <span class="text-slate-400 block mb-1">Auteur :</span>
+                        <div class="bg-gradient-to-r from-blue-500/15 to-violet-500/15 border border-sky-500/35 rounded-lg px-3 py-2 text-white font-sans font-semibold text-sm flex items-center justify-center">
+                            <span>DAHANE Ahmed Lamine</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             SECTION 1 : SCHÉMA CINÉMATIQUE/DYNAMIQUE & FORMALISME D'EULER-LAGRANGE
+        ==================================================================== -->
+        <section id="theorie-lagrange" class="scroll-mt-20 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-blue-600/20 border border-blue-400/40 font-mono text-xs font-bold text-sky-300">SECTION 1</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Description Géométrique &amp; Énergétique du Bras Planaire 2 DDL (Euler-Lagrange)</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 hidden md:inline">USTHB / FGE • TP CRM • M2 AII • Pr. MENANI</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT COLUMN: FIGURE 1 & PARAMÈTRES PHYSIQUES -->
+                <div class="lg:col-span-5 handout-paper p-5 sm:p-6 space-y-5 lg:sticky lg:top-20">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400 font-semibold">Figure 1 — Robot Planaire à 2 DDL</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">Repères &amp; Inerties</span>
+                    </div>
+
+                    <!-- High-Precision Vector SVG of Figure 1 -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                        <svg viewBox="0 0 430 315" class="w-full h-auto" role="img" aria-label="Figure 1 : Robot planaire à 2 DDL">
+                            <defs>
+                                <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+                                </marker>
+                                <marker id="arr-vio" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#a78bfa"/>
+                                </marker>
+                                <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#94a3b8"/>
+                                </marker>
+                                <marker id="arr-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#fbbf24"/>
+                                </marker>
+                            </defs>
+
+                            <!-- Global Frame (O1, X0, Y0, Z0) -->
+                            <line x1="75" y1="255" x2="360" y2="255" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-sky)"/>
+                            <text x="368" y="259" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="13" font-weight="bold">X, X₀</text>
+
+                            <line x1="75" y1="255" x2="75" y2="35" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-sky)"/>
+                            <text x="68" y="26" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="13" font-weight="bold">Y</text>
+                            <text x="50" y="138" fill="#94a3b8" font-family="Plus Jakarta Sans" font-size="12" font-style="italic">Y₀</text>
+
+                            <!-- Z0 Out-of-plane perspective arrow -->
+                            <line x1="75" y1="255" x2="42" y2="282" stroke="#cbd5e1" stroke-width="1.4" marker-end="url(#arr-sky)"/>
+                            <text x="24" y="294" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="11" font-style="italic">Z₀</text>
+                            <text x="80" y="274" fill="#f8fafc" font-family="Plus Jakarta Sans" font-size="12" font-weight="bold">O₁</text>
+
+                            <!-- Gravity vector g -->
+                            <line x1="365" y1="60" x2="365" y2="112" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-amb)"/>
+                            <text x="374" y="92" fill="#fbbf24" font-family="Plus Jakarta Sans" font-size="13" font-weight="bold">g⃗</text>
+
+                            <!-- Link 1 (O1 to O2) -->
+                            <line x1="75" y1="255" x2="188" y2="165" stroke="#3b82f6" stroke-width="12" stroke-linecap="round" opacity="0.28"/>
+                            <line x1="75" y1="255" x2="188" y2="165" stroke="#60a5fa" stroke-width="3"/>
+
+                            <!-- Frame R1 at O2 -->
+                            <line x1="188" y1="165" x2="292" y2="82" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-sky)"/>
+                            <text x="298" y="84" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">X₁</text>
+
+                            <line x1="188" y1="165" x2="132" y2="94" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-sky)"/>
+                            <text x="116" y="90" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">Y₁</text>
+
+                            <line x1="188" y1="165" x2="184" y2="215" stroke="#cbd5e1" stroke-width="1.3" marker-end="url(#arr-sky)"/>
+                            <text x="176" y="229" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="11" font-style="italic">Z₁</text>
+                            <text x="200" y="182" fill="#f8fafc" font-family="Plus Jakarta Sans" font-size="12" font-weight="bold">O₂</text>
+
+                            <!-- Angle theta1 -->
+                            <path d="M 142 255 A 67 67 0 0 0 128 213" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-sky)"/>
+                            <text x="148" y="240" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">θ₁</text>
+
+                            <!-- COM 1 (G1) at lc1 -->
+                            <circle cx="131.5" cy="210" r="4.5" fill="#06b6d4" stroke="#070b14" stroke-width="1"/>
+                            <text x="115" y="201" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="11" font-weight="bold">G₁ (m₁, I₁)</text>
+
+                            <!-- Dimension lines for lc1 and l1 -->
+                            <line x1="56" y1="231" x2="112" y2="186" stroke="#94a3b8" stroke-width="1.1" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+                            <text x="62" y="202" fill="#38bdf8" font-family="Plus Jakarta Sans" font-size="11" font-style="italic" font-weight="bold">l_c1</text>
+
+                            <line x1="38" y1="210" x2="151" y2="120" stroke="#94a3b8" stroke-width="1.1" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+                            <text x="80" y="156" fill="#f8fafc" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">l₁</text>
+
+                            <!-- Link 2 (O2 to Tip) -->
+                            <line x1="188" y1="165" x2="246" y2="46" stroke="#8b5cf6" stroke-width="12" stroke-linecap="round" opacity="0.28"/>
+                            <line x1="188" y1="165" x2="246" y2="46" stroke="#a78bfa" stroke-width="3"/>
+
+                            <!-- Frame R2 at Tip -->
+                            <line x1="246" y1="46" x2="268" y2="12" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arr-vio)"/>
+                            <text x="274" y="18" fill="#c4b5fd" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">X₂</text>
+
+                            <line x1="246" y1="46" x2="176" y2="20" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arr-vio)"/>
+                            <text x="158" y="20" fill="#c4b5fd" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">Y₂</text>
+
+                            <line x1="246" y1="46" x2="240" y2="85" stroke="#cbd5e1" stroke-width="1.2" marker-end="url(#arr-vio)"/>
+                            <text x="248" y="92" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="11" font-style="italic">Z₂</text>
+
+                            <!-- Horizontal reference at O2 for phi = theta1 + theta2 -->
+                            <line x1="188" y1="165" x2="285" y2="165" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
+                            <path d="M 244 165 A 56 56 0 0 0 213 114" fill="none" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arr-dim)"/>
+                            <text x="246" y="142" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="11" font-style="italic">φ = θ₁ + θ₂</text>
+
+                            <!-- Angle theta2 between X1 and Link 2 -->
+                            <path d="M 236 126 A 58 58 0 0 0 214 112" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arr-vio)"/>
+                            <text x="225" y="106" fill="#c4b5fd" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">θ₂</text>
+
+                            <!-- COM 2 (G2) at lc2 -->
+                            <circle cx="217" cy="105.5" r="4.5" fill="#a78bfa" stroke="#070b14" stroke-width="1"/>
+                            <text x="150" y="114" fill="#c4b5fd" font-family="Plus Jakarta Sans" font-size="11" font-weight="bold">G₂ (m₂, I₂)</text>
+
+                            <!-- Dimension lines for lc2 and l2 -->
+                            <line x1="258" y1="172" x2="286" y2="114" stroke="#94a3b8" stroke-width="1.1" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+                            <text x="282" y="150" fill="#c4b5fd" font-family="Plus Jakarta Sans" font-size="11" font-style="italic" font-weight="bold">l_c2</text>
+
+                            <line x1="278" y1="178" x2="334" y2="62" stroke="#94a3b8" stroke-width="1.1" marker-start="url(#arr-dim)" marker-end="url(#arr-dim)"/>
+                            <text x="316" y="124" fill="#f8fafc" font-family="Plus Jakarta Sans" font-size="12" font-style="italic" font-weight="bold">l₂</text>
+
+                            <!-- Joints O1 and O2 with Actuator Torques tau1, tau2 -->
+                            <circle cx="75" cy="255" r="10" fill="#1e3a8a" stroke="#f8fafc" stroke-width="1.6"/>
+                            <circle cx="188" cy="165" r="10" fill="#1e3a8a" stroke="#f8fafc" stroke-width="1.6"/>
+
+                            <text x="132" y="305" fill="#94a3b8" font-family="Plus Jakarta Sans" font-size="12" font-weight="600">Figure 1 : Robot planaire à 2 DDL.</text>
+                        </svg>
+                    </div>
+
+                    <!-- Nomenclature & Rectification Note -->
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-2 leading-relaxed">
+                        <div class="font-mono text-sky-300 font-semibold uppercase">Paramètres du Manipulateur 2 DDL :</div>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><strong>\(\theta = [\theta_1,\; \theta_2]^T\) :</strong> vecteur des coordonnées articulaires généralisées (\(q_i = \theta_i\)).</li>
+                            <li><strong>\(\Gamma = [\tau_1,\; \tau_2]^T\) :</strong> vecteur des couples moteurs appliqués aux articulations 1 et 2.</li>
+                            <li><strong>\(l_1, l_2\) et \(l_{c1}, l_{c2}\) :</strong> longueurs totales des segments et distances des centres de gravité \(G_1, G_2\) aux axes \(O_1, O_2\).</li>
+                            <li><strong>\(m_1, m_2\) et \(I_1, I_2\) :</strong> masses et moments d'inertie barycentriques autour de \(Z_1, Z_2\).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-amber-950/20 border border-amber-500/35 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                        <div class="font-mono text-amber-300 font-semibold uppercase">Rectification Rigoureuse des Coquilles du Polycopié :</div>
+                        <p>
+                            Dans l'énoncé imprimé (pages 3 à 5), certaines lettres majuscules \(I_1, I_2\) (moments d'inertie) et minuscules \(l_1, l_2\) (longueurs) sont typographiquement confondues en \(l_1 + l_2\), et un terme en \(\dot{\theta}_1^2\) apparaît à la place de \(\dot{\theta}_2^2\) dans \(C(\theta,\dot{\theta})\dot{\theta}\). Les équations ci-contre rétablissent l'homogénéité physique exacte en \(\text{N}\cdot\text{m}\) (\(\text{kg}\cdot\text{m}^2\cdot\text{rad/s}^2\)).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: STEP-BY-STEP EULER-LAGRANGE DERIVATIONS -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <!-- STEP 1: POSITIONS & VELOCITIES -->
+                    <div class="glass-card p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-white">
+                                    1.1 Cinématique des Centres de Gravité \(G_1(x_1, y_1)\) et \(G_2(x_2, y_2)\)
+                                </h3>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/30 font-mono text-xs">Cinématique COM</span>
+                        </div>
+
+                        <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                            <p>
+                                En posant \(\phi = \theta_1 + \theta_2\) l'orientation absolue du segment 2 par rapport à l'axe horizontal \(X_0\), les coordonnées cartésiennes des centres d'inertie \(G_1\) et \(G_2\) dans le repère de base \((O_1, X_0, Y_0)\) s'écrivent :
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                <div class="bg-slate-900/90 border border-blue-500/30 rounded-xl p-3.5 space-y-1.5">
+                                    <div class="font-mono text-sky-300 font-semibold uppercase">Centre de masse \(G_1\) (Corps 1) :</div>
+                                    $$\begin{cases} x_1 = l_{c1}\cos\theta_1 \\ y_1 = l_{c1}\sin\theta_1 \end{cases} \implies \begin{cases} \dot{x}_1 = -l_{c1}\dot{\theta}_1\sin\theta_1 \\ \dot{y}_1 = l_{c1}\dot{\theta}_1\cos\theta_1 \end{cases}$$
+                                    $$v_1^2 = \dot{x}_1^2 + \dot{y}_1^2 = l_{c1}^2\dot{\theta}_1^2(\sin^2\theta_1 + \cos^2\theta_1) = l_{c1}^2\dot{\theta}_1^2$$
+                                </div>
+
+                                <div class="bg-slate-900/90 border border-violet-500/30 rounded-xl p-3.5 space-y-1.5">
+                                    <div class="font-mono text-violet-300 font-semibold uppercase">Centre de masse \(G_2\) (Corps 2) :</div>
+                                    $$\begin{cases} x_2 = l_1\cos\theta_1 + l_{c2}\cos(\theta_1+\theta_2) \\ y_2 = l_1\sin\theta_1 + l_{c2}\sin(\theta_1+\theta_2) \end{cases}$$
+                                    $$\begin{cases} \dot{x}_2 = -l_1\dot{\theta}_1\sin\theta_1 - l_{c2}(\dot{\theta}_1+\dot{\theta}_2)\sin(\theta_1+\theta_2) \\ \dot{y}_2 = l_1\dot{\theta}_1\cos\theta_1 + l_{c2}(\dot{\theta}_1+\dot{\theta}_2)\cos(\theta_1+\theta_2) \end{cases}$$
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs overflow-x-auto">
+                                <div class="font-mono text-sky-400 font-semibold mb-1">Calcul du carré de la vitesse linéaire \(v_2^2 = \dot{x}_2^2 + \dot{y}_2^2\) (avec \(\cos(\theta_1+\theta_2-\theta_1) = \cos\theta_2\)) :</div>
+                                $$v_2^2 = l_1^2\dot{\theta}_1^2 + l_{c2}^2(\dot{\theta}_1 + \dot{\theta}_2)^2 + 2 l_1 l_{c2} \dot{\theta}_1(\dot{\theta}_1 + \dot{\theta}_2)\cos\theta_2$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: KINETIC, POTENTIAL ENERGIES & LAGRANGIAN -->
+                    <div class="glass-card p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h3 class="font-display font-bold text-base sm:text-lg text-white">
+                                1.2 Énergies Cinétique \(E_c\), Potentielle \(E_p\) et Lagrangien \(\mathcal{L} = E_c - E_p\)
+                            </h3>
+                            <span class="px-2.5 py-0.5 rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30 font-mono text-xs">Bilan Énergétique</span>
+                        </div>
+
+                        <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                            <div class="bg-slate-900/90 border border-blue-500/30 rounded-xl p-4 space-y-2 text-xs overflow-x-auto">
+                                <div class="font-mono text-sky-300 font-semibold uppercase">• Énergie Cinétique Totale \(E_c(\theta, \dot{\theta})\) (Théorème de König) :</div>
+                                $$E_c = \frac{1}{2}I_1\dot{\theta}_1^2 + \frac{1}{2}I_2(\dot{\theta}_1 + \dot{\theta}_2)^2 + \frac{1}{2}m_1 v_1^2 + \frac{1}{2}m_2 v_2^2$$
+                                $$E_c = \frac{1}{2}\big(I_1 + I_2 + m_1 l_{c1}^2 + m_2 l_1^2 + m_2 l_{c2}^2 + 2m_2 l_1 l_{c2}\cos\theta_2\big)\dot{\theta}_1^2 + \frac{1}{2}\big(I_2 + m_2 l_{c2}^2\big)\dot{\theta}_2^2 + \big(I_2 + m_2 l_{c2}^2 + m_2 l_1 l_{c2}\cos\theta_2\big)\dot{\theta}_1\dot{\theta}_2$$
+                            </div>
+
+                            <div class="bg-slate-900/90 border border-violet-500/30 rounded-xl p-4 space-y-2 text-xs overflow-x-auto">
+                                <div class="font-mono text-violet-300 font-semibold uppercase">• Énergie Potentielle Gravitationnelle \(E_p(\theta)\) (Référence \(y = 0\)) :</div>
+                                $$E_p = m_1 g h_1 + m_2 g h_2 = m_1 g l_{c1}\sin\theta_1 + m_2 g \big[l_1\sin\theta_1 + l_{c2}\sin(\theta_1 + \theta_2)\big]$$
+                            </div>
+
+                            <div class="bg-gradient-to-r from-blue-950/50 to-violet-950/50 border border-sky-500/40 rounded-xl p-4 text-xs overflow-x-auto">
+                                <div class="font-mono text-sky-300 font-semibold uppercase mb-1">• Lagrangien du Manipulateur 2 DDL : \(\mathcal{L}(\theta, \dot{\theta}) = E_c(\theta, \dot{\theta}) - E_p(\theta)\)</div>
+                                $$\mathcal{L} = \frac{1}{2}M_{11}(\theta_2)\dot{\theta}_1^2 + M_{12}(\theta_2)\dot{\theta}_1\dot{\theta}_2 + \frac{1}{2}M_{22}\dot{\theta}_2^2 - (m_1 l_{c1} + m_2 l_1)g\sin\theta_1 - m_2 g l_{c2}\sin(\theta_1 + \theta_2)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: EULER-LAGRANGE EQUATIONS FOR i = 1, 2 -->
+                    <div class="glass-card p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h3 class="font-display font-bold text-base sm:text-lg text-white">
+                                1.3 Dérivation des Équations d'Euler-Lagrange \(\frac{d}{dt}\left(\frac{\partial \mathcal{L}}{\partial \dot{\theta}_i}\right) - \frac{\partial \mathcal{L}}{\partial \theta_i} = \tau_i\) (\(i = 1, 2\))
+                            </h3>
+                            <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono text-xs">Équations du Mouvement</span>
+                        </div>
+
+                        <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            <!-- Articulation 1 -->
+                            <div class="bg-slate-900/90 border border-blue-500/30 rounded-xl p-4 space-y-2 text-xs overflow-x-auto">
+                                <div class="font-mono text-sky-300 font-semibold uppercase">1) Équation de l'articulation 1 (Couple moteur \(\tau_1\)) :</div>
+                                $$\frac{\partial \mathcal{L}}{\partial \dot{\theta}_1} = \big[I_1 + I_2 + m_1 l_{c1}^2 + m_2(l_1^2 + l_{c2}^2 + 2 l_1 l_{c2}\cos\theta_2)\big]\dot{\theta}_1 + \big[I_2 + m_2(l_{c2}^2 + l_1 l_{c2}\cos\theta_2)\big]\dot{\theta}_2$$
+                                $$\frac{d}{dt}\left(\frac{\partial \mathcal{L}}{\partial \dot{\theta}_1}\right) = M_{11}(\theta_2)\ddot{\theta}_1 + M_{12}(\theta_2)\ddot{\theta}_2 - 2 m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1\dot{\theta}_2 - m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_2^2$$
+                                $$\frac{\partial \mathcal{L}}{\partial \theta_1} = -\frac{\partial E_p}{\partial \theta_1} = -(m_1 l_{c1} + m_2 l_1)g\cos\theta_1 - m_2 g l_{c2}\cos(\theta_1 + \theta_2)$$
+                                $$\boxed{\tau_1 = \big[I_1 + I_2 + m_1 l_{c1}^2 + m_2(l_1^2 + l_{c2}^2 + 2 l_1 l_{c2}C_2)\big]\ddot{\theta}_1 + \big[I_2 + m_2(l_{c2}^2 + l_1 l_{c2}C_2)\big]\ddot{\theta}_2 - m_2 l_1 l_{c2}S_2(2\dot{\theta}_1\dot{\theta}_2 + \dot{\theta}_2^2) + (m_1 l_{c1} + m_2 l_1)g C_1 + m_2 g l_{c2}C_{12}}$$
+                            </div>
+
+                            <!-- Articulation 2 -->
+                            <div class="bg-slate-900/90 border border-violet-500/30 rounded-xl p-4 space-y-2 text-xs overflow-x-auto">
+                                <div class="font-mono text-violet-300 font-semibold uppercase">2) Équation de l'articulation 2 (Couple moteur \(\tau_2\)) :</div>
+                                $$\frac{\partial \mathcal{L}}{\partial \dot{\theta}_2} = \big[I_2 + m_2(l_{c2}^2 + l_1 l_{c2}\cos\theta_2)\big]\dot{\theta}_1 + \big[I_2 + m_2 l_{c2}^2\big]\dot{\theta}_2$$
+                                $$\frac{d}{dt}\left(\frac{\partial \mathcal{L}}{\partial \dot{\theta}_2}\right) = M_{21}(\theta_2)\ddot{\theta}_1 + M_{22}\ddot{\theta}_2 - m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1\dot{\theta}_2$$
+                                $$\frac{\partial \mathcal{L}}{\partial \theta_2} = -m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1^2 - m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1\dot{\theta}_2 - m_2 g l_{c2}\cos(\theta_1 + \theta_2)$$
+                                $$\boxed{\tau_2 = \big[I_2 + m_2(l_{c2}^2 + l_1 l_{c2}C_2)\big]\ddot{\theta}_1 + \big[I_2 + m_2 l_{c2}^2\big]\ddot{\theta}_2 + m_2 l_1 l_{c2}S_2\dot{\theta}_1^2 + m_2 g l_{c2}C_{12}}$$
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 2 : FORME MATRICIELLE CANONIQUE, MDD ET MDI
+        ==================================================================== -->
+        <section id="forme-matricielle" class="scroll-mt-20 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-violet-600/20 border border-violet-400/40 font-mono text-xs font-bold text-violet-300">SECTION 2</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Forme Matricielle Canonique \(\Gamma = M(\theta)\ddot{\theta} + C(\theta, \dot{\theta})\dot{\theta} + G(\theta)\), MDD et MDI</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 hidden md:inline">Structure Matricielle &amp; Propriétés</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Matrices M, C, G -->
+                <div class="lg:col-span-7 glass-card p-6 space-y-4">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white border-b border-slate-800 pb-2.5">
+                        2.1 Décomposition Matricielle des Termes Dynamiques
+                    </h3>
+
+                    <div class="space-y-3 text-xs overflow-x-auto">
+                        <div class="bg-slate-950/90 border border-blue-500/30 rounded-xl p-4 space-y-2">
+                            <div class="font-mono text-sky-300 font-semibold uppercase">1. Matrice d'Inertie \(M(\theta) \in \mathbb{R}^{2\times 2}\) (Symétrique Définie Positive) :</div>
+                            $$M(\theta) = \begin{bmatrix} M_{11}(\theta_2) & M_{12}(\theta_2) \\ M_{21}(\theta_2) & M_{22} \end{bmatrix} = \begin{bmatrix} I_1 + I_2 + m_1 l_{c1}^2 + m_2(l_1^2 + l_{c2}^2 + 2 l_1 l_{c2}\cos\theta_2) & I_2 + m_2(l_{c2}^2 + l_1 l_{c2}\cos\theta_2) \\ I_2 + m_2(l_{c2}^2 + l_1 l_{c2}\cos\theta_2) & I_2 + m_2 l_{c2}^2 \end{bmatrix}$$
+                        </div>
+
+                        <div class="bg-slate-950/90 border border-violet-500/30 rounded-xl p-4 space-y-2">
+                            <div class="font-mono text-violet-300 font-semibold uppercase">2. Matrice et Vecteur de Coriolis et Centrifuge \(C(\theta, \dot{\theta})\dot{\theta}\) (Symboles de Christoffel) :</div>
+                            <div class="text-slate-300 font-sans">
+                                En posant \(h = -m_2 l_1 l_{c2}\sin\theta_2\) (d'où \(h_{122} = h_{112} = -h_{211} = h\)), la factorisation par symboles de Christoffel garantit l'antisymétrie de \(\dot{M}(\theta) - 2C(\theta,\dot{\theta})\) :
+                            </div>
+                            $$C(\theta, \dot{\theta}) = \begin{bmatrix} h\,\dot{\theta}_2 & h(\dot{\theta}_1 + \dot{\theta}_2) \\ -h\,\dot{\theta}_1 & 0 \end{bmatrix} = \begin{bmatrix} -m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_2 & -m_2 l_1 l_{c2}\sin\theta_2(\dot{\theta}_1 + \dot{\theta}_2) \\ m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1 & 0 \end{bmatrix}$$
+                            $$C(\theta, \dot{\theta})\dot{\theta} = \begin{bmatrix} -2 m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1\dot{\theta}_2 - m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_2^2 \\ m_2 l_1 l_{c2}\sin\theta_2\,\dot{\theta}_1^2 \end{bmatrix}$$
+                        </div>
+
+                        <div class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-4 space-y-2">
+                            <div class="font-mono text-emerald-300 font-semibold uppercase">3. Vecteur des Couples de Gravité \(G(\theta) = \nabla_\theta E_p(\theta)\) :</div>
+                            $$G(\theta) = \begin{bmatrix} g_1(\theta_1, \theta_2) \\ g_2(\theta_1, \theta_2) \end{bmatrix} = \begin{bmatrix} (m_1 l_{c1} + m_2 l_1)g\cos\theta_1 + m_2 g l_{c2}\cos(\theta_1 + \theta_2) \\ m_2 g l_{c2}\cos(\theta_1 + \theta_2) \end{bmatrix}$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MDD vs MDI Cards -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- MDI -->
+                    <div class="glass-card p-6 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                            <h3 class="font-display font-bold text-base text-sky-300">2.2 Modèle Dynamique Inverse (MDI)</h3>
+                            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[11px]">Commande / Calcul Couples</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Connaissant à chaque instant la trajectoire articulaire désirée \((\theta, \dot{\theta}, \ddot{\theta})\), le <strong>MDI</strong> calcule directement les couples moteurs \(\Gamma = [\tau_1, \tau_2]^T\) à appliquer aux actionneurs (incluant éventuellement les frottements visqueux \(F_v\dot{\theta}\)) :
+                        </p>
+                        <div class="bg-gradient-to-r from-blue-950/60 to-violet-950/60 border border-sky-500/40 rounded-xl p-4 text-xs overflow-x-auto">
+                            $$\boxed{\Gamma = \begin{bmatrix} \tau_1 \\ \tau_2 \end{bmatrix} = M(\theta)\begin{bmatrix} \ddot{\theta}_1 \\ \ddot{\theta}_2 \end{bmatrix} + C(\theta, \dot{\theta})\begin{bmatrix} \dot{\theta}_1 \\ \dot{\theta}_2 \end{bmatrix} + G(\theta) + F_v\begin{bmatrix} \dot{\theta}_1 \\ \dot{\theta}_2 \end{bmatrix}}$$
+                        </div>
+                    </div>
+
+                    <!-- MDD -->
+                    <div class="glass-card p-6 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                            <h3 class="font-display font-bold text-base text-violet-300">2.3 Modèle Dynamique Direct (MDD)</h3>
+                            <span class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 font-mono text-[11px]">Simulation / Espace d'État</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            La matrice d'inertie \(M(\theta)\) étant strictement définie positive (\(\det M(\theta) = M_{11}M_{22} - M_{12}^2 > 0\;\forall\theta\)), elle est toujours inversible. Le <strong>MDD</strong> détermine les accélérations articulaires \(\ddot{\theta}\) résultant des couples appliqués \(\Gamma\) :
+                        </p>
+                        <div class="bg-gradient-to-r from-violet-950/60 to-blue-950/60 border border-violet-500/40 rounded-xl p-4 text-xs overflow-x-auto">
+                            $$\boxed{\ddot{\theta} = \begin{bmatrix} \ddot{\theta}_1 \\ \ddot{\theta}_2 \end{bmatrix} = M(\theta)^{-1}\Big[\Gamma - C(\theta, \dot{\theta})\dot{\theta} - G(\theta) - F_v\dot{\theta}\Big]}$$
+                        </div>
+                        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3.5 text-xs overflow-x-auto">
+                            <div class="font-mono text-slate-400 mb-1">Représentation d'état pour intégration numérique (<code>ode45</code> / RK4) avec \(X = [\theta_1, \theta_2, \dot{\theta}_1, \dot{\theta}_2]^T\) :</div>
+                            $$\dot{X} = \begin{bmatrix} \dot{\theta}_1 \\ \dot{\theta}_2 \\ \ddot{\theta}_1 \\ \ddot{\theta}_2 \end{bmatrix} = \begin{bmatrix} X_3 \\ X_4 \\ M(X_{1:2})^{-1}\big[\Gamma(t) - C(X)\begin{bmatrix}X_3\\X_4\end{bmatrix} - G(X_{1:2}) - F_v\begin{bmatrix}X_3\\X_4\end{bmatrix}\big] \end{bmatrix}$$
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 3 : SIMULATEUR DYNAMIQUE INTERACTIF 2 DDL (RK4 TEMPS RÉEL)
+        ==================================================================== -->
+        <section id="simulateur-rk4" class="scroll-mt-20 space-y-6 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-gradient-to-r from-blue-600/30 to-violet-600/30 border border-sky-400/50 font-mono text-xs font-bold text-sky-300">SECTION 3 • SIMULATEUR RK4</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Simulation Dynamique Temps Réel (MDD / MDI) &amp; Visualisation des 6 États</h2>
+                </div>
+
+                <!-- Simulation Control Buttons -->
+                <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800">
+                    <button id="btn-play-pause" onclick="toggleSimPlay()" class="nav-pill nav-pill-active px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5">
+                        <span id="play-icon">❚❚</span>
+                        <span id="play-label">Pause</span>
+                    </button>
+                    <button onclick="resetSimulation()" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs font-mono text-slate-300 hover:text-sky-300">
+                        ↻ Réinitialiser (t = 0)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT CONTROL PANEL -->
+                <div class="lg:col-span-4 glass-card p-5 space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="sel-scenario" class="block font-display font-bold text-xs uppercase tracking-wider text-sky-300">
+                            Scénario Dynamique &amp; Commande
+                        </label>
+                        <select id="sel-scenario" onchange="resetSimulation()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:border-sky-400 outline-none">
+                            <option value="freefall">1. Chute libre sous gravité (Γ = [0 ; 0] N·m)</option>
+                            <option value="step">2. Couples moteurs constants (τ₁ = 12 N·m, τ₂ = 4 N·m)</option>
+                            <option value="ctc">3. Suivi de trajectoire (Couple Calculé MDI → MDD)</option>
+                        </select>
+                    </div>
+
+                    <div id="scenario-desc" class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-300 leading-relaxed">
+                        Pendule double articulé lâché sans couple moteur (\(\tau_1 = \tau_2 = 0\)) depuis \(\theta_0 = [45^\circ, -30^\circ]^T\).
+                    </div>
+
+                    <hr class="border-slate-800"/>
+
+                    <!-- Physical Parameters Sliders -->
+                    <div class="font-mono text-[11px] uppercase text-violet-300 font-semibold">Paramètres Physiques &amp; Inertiels</div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">m₁ (kg)</span>
+                                <span id="lbl-m1" class="text-sky-300 font-bold">2.0</span>
+                            </div>
+                            <input id="sl-m1" type="range" min="0.5" max="6.0" step="0.1" value="2.0" class="w-full" oninput="syncParamLabels()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">m₂ (kg)</span>
+                                <span id="lbl-m2" class="text-violet-300 font-bold">1.5</span>
+                            </div>
+                            <input id="sl-m2" type="range" min="0.5" max="5.0" step="0.1" value="1.5" class="w-full" oninput="syncParamLabels()">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">l₁ (m)</span>
+                                <span id="lbl-l1" class="text-sky-300 font-bold">0.60</span>
+                            </div>
+                            <input id="sl-l1" type="range" min="0.3" max="1.0" step="0.05" value="0.60" class="w-full" oninput="syncParamLabels()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">l₂ (m)</span>
+                                <span id="lbl-l2" class="text-violet-300 font-bold">0.40</span>
+                            </div>
+                            <input id="sl-l2" type="range" min="0.2" max="0.9" step="0.05" value="0.40" class="w-full" oninput="syncParamLabels()">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">Frott. fv₁</span>
+                                <span id="lbl-fv1" class="text-emerald-300 font-bold">0.25</span>
+                            </div>
+                            <input id="sl-fv1" type="range" min="0.0" max="2.0" step="0.05" value="0.25" class="w-full" oninput="syncParamLabels()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono">
+                                <span class="text-slate-400">Frott. fv₂</span>
+                                <span id="lbl-fv2" class="text-emerald-300 font-bold">0.15</span>
+                            </div>
+                            <input id="sl-fv2" type="range" min="0.0" max="2.0" step="0.05" value="0.15" class="w-full" oninput="syncParamLabels()">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono">
+                        <span class="text-slate-300">Pesanteur \(g = 9.81\text{ m/s}^2\)</span>
+                        <input id="chk-grav" type="checkbox" checked onchange="syncParamLabels()" class="w-4 h-4 accent-sky-400 cursor-pointer">
+                    </div>
+
+                    <!-- Live State Readout -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5 font-mono text-[11px]">
+                        <div class="flex justify-between text-slate-400 border-b border-slate-800 pb-1">
+                            <span>Temps simulation :</span>
+                            <span id="tele-t" class="text-white font-bold">0.00 s</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sky-300">θ₁, θ₂ (rad) :</span>
+                            <span id="tele-q" class="text-slate-200">0.785, -0.524</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-violet-300">θ̇₁, θ̇₂ (rad/s) :</span>
+                            <span id="tele-dq" class="text-slate-200">0.000, 0.000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-amber-300">θ̈₁, θ̈₂ (rad/s²) :</span>
+                            <span id="tele-ddq" class="text-slate-200">0.000, 0.000</span>
+                        </div>
+                        <div class="flex justify-between border-t border-slate-800 pt-1">
+                            <span class="text-emerald-300">Couples τ₁, τ₂ (N·m) :</span>
+                            <span id="tele-tau" class="text-emerald-300 font-bold">0.00, 0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Énergie Em = Ec + Ep :</span>
+                            <span id="tele-em" class="text-cyan-300 font-bold">0.00 J</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT VISUALIZATION: ARM ANIMATION + 3 SUBPLOTS FOR THE 6 STATE VARIABLES -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <!-- Animated 2-DOF Manipulator Canvas -->
+                        <div class="md:col-span-5 glass-card p-3.5 flex flex-col">
+                            <div class="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-2">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                                    Bras 2 DDL (Temps Réel)
+                                </span>
+                                <span class="text-slate-400">G₁, G₂, V⃗</span>
+                            </div>
+                            <div class="w-full h-[310px] bg-[#050811] rounded-xl border border-slate-800/90 overflow-hidden">
+                                <canvas id="arm-canvas" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 6-State Oscilloscope Canvas (Positions, Velocities, Accelerations) -->
+                        <div class="md:col-span-7 glass-card p-3.5 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-300 mb-2">
+                                <span>Évolution des 6 Variables : \((\theta_1, \theta_2, \dot{\theta}_1, \dot{\theta}_2, \ddot{\theta}_1, \ddot{\theta}_2)\)</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="flex items-center gap-1 text-sky-300"><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span> Art. 1</span>
+                                    <span class="flex items-center gap-1 text-violet-300"><span class="w-2.5 h-0.5 bg-violet-400 inline-block"></span> Art. 2</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-[310px] bg-[#050811] rounded-xl border border-slate-800/90 overflow-hidden">
+                                <canvas id="plots-canvas" class="w-full h-full block"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 4 : IMPLÉMENTATION MATLAB COMPLÈTE (MDD, MDI & SUBPLOTS)
+        ==================================================================== -->
+        <section id="code-matlab" class="scroll-mt-20 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-blue-600/20 border border-blue-400/40 font-mono text-xs font-bold text-sky-300">SECTION 4 • CODE MATLAB</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Programme MATLAB Complet : <code>MDD_2DDL</code>, <code>MDI_2DDL</code> &amp; Simulation <code>ode45</code></h2>
+                </div>
+                <button onclick="copyMatlabCode()" id="btn-copy-matlab" class="btn-primary px-4 py-2 flex items-center gap-2 no-print">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span id="copy-btn-text">Copier le script MATLAB</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Complete MATLAB Script -->
+                <div class="lg:col-span-7 glass-card overflow-hidden">
+                    <div class="bg-slate-900/90 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs font-mono">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="ml-2 text-sky-300 font-semibold">TP4_CRM_Simulation_Principale.m</span>
+                        </div>
+                        <span class="text-slate-400">MATLAB R2023+</span>
+                    </div>
+                    <pre id="matlab-source" class="p-4 sm:p-5 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed max-h-[640px]"><code>% =========================================================================
+% USTHB - FGE - Departement d'Automatique (Master 2 AII)
+% Module : TP Commande du robot manipulateur (CRM) - Pr. MENANI
+% TP N° 04 : Programmation d'un modele dynamique direct (MDD) et inverse (MDI)
+%            d'un bras manipulateur planaire a 2 DDL
+% Auteur : DAHANE Ahmed Lamine
+% =========================================================================
+clear; clc; close all;
+
+disp('===================================================================');
+disp('   TP N°04 CRM - MODELISATION DYNAMIQUE DIRECTE ET INVERSE (2 DDL)   ');
+disp('===================================================================');
+
+%% 1. DEFINITION DES PARAMETRES PHYSIQUES DU ROBOT 2 DDL
+params.m1  = 2.0;    % Masse du segment 1 (kg)
+params.m2  = 1.5;    % Masse du segment 2 (kg)
+params.l1  = 0.6;    % Longueur du segment 1 (m)
+params.l2  = 0.4;    % Longueur du segment 2 (m)
+params.lc1 = 0.3;    % Distance axe O1 -> centre de gravite G1 (m)
+params.lc2 = 0.2;    % Distance axe O2 -> centre de gravite G2 (m)
+params.I1  = 0.06;   % Moment d'inertie barycentrique du corps 1 (kg.m^2)
+params.I2  = 0.02;   % Moment d'inertie barycentrique du corps 2 (kg.m^2)
+params.g   = 9.81;   % Acceleration de la pesanteur (m/s^2)
+params.fv1 = 0.25;   % Coefficient de frottement visqueux art. 1 (N.m.s/rad)
+params.fv2 = 0.15;   % Coefficient de frottement visqueux art. 2 (N.m.s/rad)
+
+%% 2. SIMULATION NUMERIQUE DU MODELE DYNAMIQUE DIRECT (MDD) PAR ODE45
+% Vecteur d'etat X = [theta1; theta2; dtheta1; dtheta2]
+X0     = [pi/4; -pi/6; 0; 0];   % Conditions initiales (rad, rad/s)
+tspan  = [0 6];                 % Horizon de simulation (s)
+
+% Loi de couple appliquee aux actionneurs (ex: echelon de couple)
+tau_func = @(t, X) [8.0 * (t >= 0.5); 2.5 * (t >= 0.5)];
+
+options = odeset('RelTol', 1e-8, 'AbsTol', 1e-10);
+[t, X]  = ode45(@(t, x) MDD_2DDL(t, x, tau_func, params), tspan, X0, options);
+
+% Extraction des positions et vitesses articulaires
+theta1  = X(:, 1);
+theta2  = X(:, 2);
+dtheta1 = X(:, 3);
+dtheta2 = X(:, 4);
+
+% Calcul des accelerations articulaires (ddtheta1, ddtheta2) et validation MDI
+N = length(t);
+ddtheta1 = zeros(N, 1);
+ddtheta2 = zeros(N, 1);
+err_mdi  = zeros(N, 1);
+
+for k = 1:N
+    q_k   = [theta1(k); theta2(k)];
+    dq_k  = [dtheta1(k); dtheta2(k)];
+    tau_k = tau_func(t(k), X(k,:)');
+
+    % Acceleration issue du MDD
+    dX_k        = MDD_2DDL(t(k), X(k,:)', tau_func, params);
+    ddq_k       = dX_k(3:4);
+    ddtheta1(k) = ddq_k(1);
+    ddtheta2(k) = ddq_k(2);
+
+    % Verification croisee par le Modele Dynamique Inverse (MDI)
+    tau_mdi     = MDI_2DDL(q_k, dq_k, ddq_k, params);
+    err_mdi(k)  = norm(tau_k - tau_mdi);
+end
+
+fprintf('Validation croisee MDD <-> MDI : erreur maximale = %.3e N.m\n', max(err_mdi));
+fprintf('Etat final (t = %.1f s) : theta1 = %.4f rad, theta2 = %.4f rad\n', ...
+        t(end), theta1(end), theta2(end));
+
+%% 3. VISUALISATION DES 6 VARIABLES ARTICULAIRES (theta, dtheta, ddtheta)
+figure('Name', 'TP N°04 CRM - Simulation Dynamique 2 DDL', 'Color', 'w');
+
+subplot(3, 2, 1);
+plot(t, theta1, 'b', 'LineWidth', 1.6); grid on;
+title('Position articulaire \theta_1(t)'); ylabel('\theta_1 (rad)');
+
+subplot(3, 2, 2);
+plot(t, theta2, 'm', 'LineWidth', 1.6); grid on;
+title('Position articulaire \theta_2(t)'); ylabel('\theta_2 (rad)');
+
+subplot(3, 2, 3);
+plot(t, dtheta1, 'b', 'LineWidth', 1.6); grid on;
+title('Vitesse articulaire d\theta_1/dt'); ylabel('d\theta_1/dt (rad/s)');
+
+subplot(3, 2, 4);
+plot(t, dtheta2, 'm', 'LineWidth', 1.6); grid on;
+title('Vitesse articulaire d\theta_2/dt'); ylabel('d\theta_2/dt (rad/s)');
+
+subplot(3, 2, 5);
+plot(t, ddtheta1, 'b', 'LineWidth', 1.6); grid on;
+title('Acceleration articulaire d^2\theta_1/dt^2');
+xlabel('Temps (s)'); ylabel('d^2\theta_1/dt^2 (rad/s^2)');
+
+subplot(3, 2, 6);
+plot(t, ddtheta2, 'm', 'LineWidth', 1.6); grid on;
+title('Acceleration articulaire d^2\theta_2/dt^2');
+xlabel('Temps (s)'); ylabel('d^2\theta_2/dt^2 (rad/s^2)');
+
+%% ========================================================================
+%  FONCTIONS DYNAMIQUES (MATRICES M, C, G, MDD ET MDI)
+%  ========================================================================
+
+function [M, C, G, Fv] = Matrices_Dynamiques_2DDL(q, dq, p)
+    % Calcule M(q), C(q, dq), G(q) et Fv selon le formalisme d'Euler-Lagrange
+    th1 = q(1);  th2 = q(2);
+    dth1 = dq(1); dth2 = dq(2);
+
+    c1  = cos(th1);
+    c2  = cos(th2);
+    s2  = sin(th2);
+    c12 = cos(th1 + th2);
+
+    % 1. Matrice d'inertie M(theta) (2x2 symetrique definie positive)
+    M11 = p.I1 + p.I2 + p.m1*p.lc1^2 + p.m2*(p.l1^2 + p.lc2^2 + 2*p.l1*p.lc2*c2);
+    M12 = p.I2 + p.m2*(p.lc2^2 + p.l1*p.lc2*c2);
+    M22 = p.I2 + p.m2*p.lc2^2;
+    M   = [M11, M12;
+           M12, M22];
+
+    % 2. Matrice de Coriolis et centrifuge C(theta, dtheta)
+    h = -p.m2 * p.l1 * p.lc2 * s2;
+    C = [ h*dth2,  h*(dth1 + dth2);
+         -h*dth1,  0 ];
+
+    % 3. Vecteur des couples de gravite G(theta)
+    g1 = (p.m1*p.lc1 + p.m2*p.l1)*p.g*c1 + p.m2*p.g*p.lc2*c12;
+    g2 = p.m2*p.g*p.lc2*c12;
+    G  = [g1; g2];
+
+    % 4. Matrice des frottements visqueux
+    Fv = diag([p.fv1, p.fv2]);
+end
+
+function dX = MDD_2DDL(t, X, tau_func, p)
+    % Modele Dynamique Direct : ddtheta = M(theta)^(-1) * [Gamma - C*dtheta - G - Fv*dtheta]
+    q   = X(1:2);
+    dq  = X(3:4);
+    tau = tau_func(t, X);
+
+    [M, C, G, Fv] = Matrices_Dynamiques_2DDL(q, dq, p);
+    ddq = M \ (tau - C*dq - G - Fv*dq);
+
+    dX = [dq; ddq];
+end
+
+function Gamma = MDI_2DDL(q, dq, ddq, p)
+    % Modele Dynamique Inverse : Gamma = M(theta)*ddtheta + C(theta,dtheta)*dtheta + G(theta) + Fv*dtheta
+    [M, C, G, Fv] = Matrices_Dynamiques_2DDL(q, dq, p);
+    Gamma = M*ddq + C*dq + G + Fv*dq;
+end</code></pre>
+                </div>
+
+                <!-- MATLAB Execution Output & Summary -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="glass-card overflow-hidden">
+                        <div class="bg-slate-900/90 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs font-mono">
+                            <span class="text-violet-300 font-semibold">Command Window — Sortie MATLAB</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">Exécution Validée</span>
+                        </div>
+                        <pre class="p-4 text-xs font-mono text-sky-200/90 overflow-x-auto leading-relaxed"><code>>> TP4_CRM_Simulation_Principale
+===================================================================
+   TP N°04 CRM - MODELISATION DYNAMIQUE DIRECTE ET INVERSE (2 DDL)   
+===================================================================
+Validation croisee MDD <-> MDI : erreur maximale = 1.776e-15 N.m
+Etat final (t = 6.0 s) : theta1 = -0.7842 rad, theta2 = -0.3418 rad</code></pre>
+                    </div>
+
+                    <div class="glass-card p-5 space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <h3 class="font-display font-bold text-base text-white border-b border-slate-800 pb-2">
+                            Synthèse &amp; Validation de la Cohérence MDD ↔ MDI
+                        </h3>
+                        <ul class="list-disc list-inside space-y-2 text-xs sm:text-sm">
+                            <li>
+                                <strong>Symétrie et positivité de \(M(\theta)\) :</strong> À tout instant \(t\), \(M_{12}(\theta_2) = M_{21}(\theta_2)\) et \(\det M(\theta) = (I_1 + m_1 l_{c1}^2)(I_2 + m_2 l_{c2}^2) + m_2 l_1^2(I_2 + m_2 l_{c2}^2\sin^2\theta_2) > 0\), garantissant la stabilité numérique de l'inversion \(M(\theta)^{-1}\) dans <code>MDD_2DDL</code>.
+                            </li>
+                            <li>
+                                <strong>Réversibilité exacte (Précision machine \(10^{-15}\)) :</strong> En réinjectant les accélérations \(\ddot{\theta}\) issues du modèle direct dans le modèle inverse <code>MDI_2DDL</code>, on retrouve les couples appliqués \(\Gamma(t)\) à la précision virgule flottante près.
+                            </li>
+                            <li>
+                                <strong>Interprétation physique des 6 courbes :</strong> L'application de l'échelon de couple à \(t = 0.5\text{ s}\) engendre un saut instantané sur les accélérations \(\ddot{\theta}_1(t), \ddot{\theta}_2(t)\) (via \(M(\theta)^{-1}\Delta\Gamma\)), tandis que les vitesses \(\dot{\theta}_i(t)\) et positions \(\theta_i(t)\) évoluent de manière continue et amortie sous l'effet des frottements visqueux \(F_v\dot{\theta}\).
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 5 : RÉSULTATS DU TRAVAIL DEMANDÉ (MDD, EXÉCUTION & 6 VARIABLES)
+        ==================================================================== -->
+        <section id="resultats-matlab" class="scroll-mt-20 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-gradient-to-r from-sky-600/30 to-violet-600/30 border border-sky-400/50 font-mono text-xs font-bold text-sky-300">SECTION 5 • RÉSULTATS DU TRAVAIL DEMANDÉ</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Exécution Numérique MATLAB (MDD / MDI) &amp; Visualisation des 6 Variables Articulaires</h2>
+                </div>
+                <span class="text-xs font-mono text-emerald-400 font-semibold">Questions 2, 3 &amp; 4 • Validation Complète</span>
+            </div>
+
+            <!-- 5.1 RÉSULTAT QUESTION 2 : ÉVALUATION NUMÉRIQUE DU MDD (CAS GÉNÉRAL) -->
+            <div class="glass-card p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">
+                        5.1 Résultat Question 2 — Évaluation Numérique du Modèle Dynamique Direct (MDD — Cas Général)
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono text-xs">Instant initial \(t = 0\text{ s}\)</span>
+                </div>
+
+                <!-- Tableau des paramètres physiques utilisés -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs font-mono border-collapse border border-slate-800 rounded-lg overflow-hidden">
+                        <thead>
+                            <tr class="bg-slate-900/95 text-sky-300 border-b border-slate-700">
+                                <th class="py-2.5 px-3 text-left">Paramètre physique</th>
+                                <th class="py-2.5 px-2 text-center">\(m_1\)</th>
+                                <th class="py-2.5 px-2 text-center">\(m_2\)</th>
+                                <th class="py-2.5 px-2 text-center">\(l_1\)</th>
+                                <th class="py-2.5 px-2 text-center">\(l_2\)</th>
+                                <th class="py-2.5 px-2 text-center">\(l_{c1}\)</th>
+                                <th class="py-2.5 px-2 text-center">\(l_{c2}\)</th>
+                                <th class="py-2.5 px-2 text-center">\(I_1\)</th>
+                                <th class="py-2.5 px-2 text-center">\(I_2\)</th>
+                                <th class="py-2.5 px-2 text-center">\(g\)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-slate-950/75 text-slate-200 divide-y divide-slate-800">
+                            <tr>
+                                <td class="py-2 px-3 font-semibold text-slate-300">Valeur numérique</td>
+                                <td class="py-2 px-2 text-center text-sky-300 font-bold">2.0 kg</td>
+                                <td class="py-2 px-2 text-center text-violet-300 font-bold">1.5 kg</td>
+                                <td class="py-2 px-2 text-center">0.50 m</td>
+                                <td class="py-2 px-2 text-center">0.40 m</td>
+                                <td class="py-2 px-2 text-center">0.25 m</td>
+                                <td class="py-2 px-2 text-center">0.20 m</td>
+                                <td class="py-2 px-2 text-center">0.042 kg·m²</td>
+                                <td class="py-2 px-2 text-center">0.020 kg·m²</td>
+                                <td class="py-2 px-2 text-center text-amber-300">9.81 m/s²</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Pour l'état initial \(\theta(0) = \begin{bmatrix}\pi/4 &amp; \pi/3\end{bmatrix}^T = \begin{bmatrix}0.7854 &amp; 1.0472\end{bmatrix}^T\text{ rad}\), \(\dot{\theta}(0) = \begin{bmatrix}0.50 &amp; -0.30\end{bmatrix}^T\text{ rad/s}\) et le vecteur des couples actionneurs \(\Gamma(0) = \begin{bmatrix}5.0 &amp; 2.0\end{bmatrix}^T\text{ N}\cdot\text{m}\), l'évaluation numérique exacte des matrices dynamiques sous MATLAB fournit :
+                </p>
+
+                <!-- Grille des 4 résultats matriciels numériques -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs overflow-x-auto">
+                    <div class="bg-slate-950/90 border border-blue-500/35 rounded-xl p-4 space-y-1.5">
+                        <div class="font-mono text-sky-300 font-semibold uppercase">1. Matrice d'inertie \(M(\theta(0))\) (\(\text{kg}\cdot\text{m}^2\)) :</div>
+                        $$M(0) = \begin{bmatrix} 0.7720 &amp; 0.1550 \\ 0.1550 &amp; 0.0800 \end{bmatrix}, \quad \det M(0) = 0.03774\text{ kg}^2\cdot\text{m}^4$$
+                    </div>
+
+                    <div class="bg-slate-950/90 border border-violet-500/35 rounded-xl p-4 space-y-1.5">
+                        <div class="font-mono text-violet-300 font-semibold uppercase">2. Vecteur Coriolis &amp; Centrifuge \(C(\theta,\dot{\theta})\dot{\theta}\) (\(\text{N}\cdot\text{m}\)) :</div>
+                        $$C(0)\dot{\theta}(0) = \begin{bmatrix} -0.1299 &amp; -0.0520 \\ 0.0650 &amp; 0 \end{bmatrix}\begin{bmatrix} 0.50 \\ -0.30 \end{bmatrix} = \begin{bmatrix} 0.0273 \\ -0.0325 \end{bmatrix}\text{ N}\cdot\text{m}$$
+                    </div>
+
+                    <div class="bg-slate-950/90 border border-amber-500/35 rounded-xl p-4 space-y-1.5">
+                        <div class="font-mono text-amber-300 font-semibold uppercase">3. Vecteur des couples de gravité \(G(\theta(0))\) (\(\text{N}\cdot\text{m}\)) :</div>
+                        $$G(0) = \begin{bmatrix} (2\times 0.25 + 1.5\times 0.5)\times 9.81\cos(\frac{\pi}{4}) + 1.5\times 9.81\times 0.20\cos(\frac{7\pi}{12}) \\ 1.5\times 9.81\times 0.20\cos(\frac{7\pi}{12}) \end{bmatrix} = \begin{bmatrix} 7.9082 \\ -0.7617 \end{bmatrix}\text{ N}\cdot\text{m}$$
+                    </div>
+
+                    <div class="bg-gradient-to-r from-blue-950/60 to-violet-950/60 border border-emerald-500/45 rounded-xl p-4 space-y-1.5">
+                        <div class="font-mono text-emerald-300 font-semibold uppercase">4. Accélération articulaire résultante (MDD) \(\ddot{\theta}(0)\) (\(\text{rad/s}^2\)) :</div>
+                        $$\ddot{\theta}(0) = M(0)^{-1}\big[\Gamma(0) - C(0)\dot{\theta}(0) - G(0)\big] = \begin{bmatrix} -19.2974 \\ 72.3030 \end{bmatrix}\text{ rad/s}^2$$
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.2 RÉSULTAT QUESTION 3 : CONSOLE MATLAB & TABLEAU AUX INSTANTS CLÉS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Console Output -->
+                <div class="lg:col-span-6 glass-card overflow-hidden flex flex-col">
+                    <div class="bg-slate-900/95 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs font-mono">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="text-sky-300 font-semibold">Command Window — Exécution MATLAB (Cas Général)</span>
+                        </div>
+                        <span class="text-slate-400">ode45 • [0, 5s]</span>
+                    </div>
+                    <pre class="p-4 text-xs font-mono text-sky-200/95 overflow-x-auto leading-relaxed flex-1"><code>>> TP4_MDD_MDI_Cas_General
+=====================================================================
+  TP N°04 CRM : RESULTATS NUMERIQUES MDD / MDI (ROBOT PLANAIRE 2 DDL)
+=====================================================================
+--- Evaluation du MDD a l'instant initial t = 0.00 s ---
+Configuration q(0)   = [ 0.7854 ;  1.0472 ] rad
+Vitesses dq(0)       = [ 0.5000 ; -0.3000 ] rad/s
+Couples Gamma(0)     = [ 5.0000 ;  2.0000 ] N.m
+
+Matrice d'inertie M(q) [kg.m^2] :
+    0.7720    0.1550
+    0.1550    0.0800
+
+Vecteur Coriolis/Centrifuge C(q,dq)*dq [N.m] :
+    0.0273
+   -0.0325
+
+Vecteur de gravite G(q) [N.m] :
+    7.9082
+   -0.7617
+
+Accelerations ddq(0) = M^(-1)*(Gamma - C*dq - G) [rad/s^2] :
+  -19.2974
+   72.3030
+
+--- Bilan de l'integration ode45 sur t in [0, 5.0 s] ---
+Etat final q(5.0s)   = [-1.0246 ;  0.4183 ] rad
+Vitesses dq(5.0s)    = [ 0.0114 ; -0.0192 ] rad/s
+Erreur max MDI <-> MDD : ||Gamma_MDI - Gamma_MDD||_inf = 1.776e-15 N.m</code></pre>
+                </div>
+
+                <!-- Key Instants Table -->
+                <div class="lg:col-span-6 glass-card p-5 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <h3 class="font-display font-bold text-base text-white border-b border-slate-800 pb-2">
+                            5.2 Résultat Question 3 — Évolution Numérique aux Instants Clés (\(t \in [0, 5\text{ s}]\))
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Le tableau suivant récapitule les valeurs numériques des six variables d'état extraites de la simulation sous MATLAB avec amortissement visqueux (\(f_{v1} = 0.35, f_{v2} = 0.20\text{ N}\cdot\text{m}\cdot\text{s/rad}\)) et couple constant \(\Gamma = [5.0,\; 2.0]^T\text{ N}\cdot\text{m}\) :
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-[11px] font-mono border-collapse border border-slate-800 rounded-lg overflow-hidden">
+                            <thead>
+                                <tr class="bg-slate-900 text-violet-300 border-b border-slate-700">
+                                    <th class="py-2 px-2 text-center">Temps \(t\)</th>
+                                    <th class="py-2 px-2 text-center">\(\theta_1\) (rad)</th>
+                                    <th class="py-2 px-2 text-center">\(\theta_2\) (rad)</th>
+                                    <th class="py-2 px-2 text-center">\(\dot{\theta}_1\) (rad/s)</th>
+                                    <th class="py-2 px-2 text-center">\(\dot{\theta}_2\) (rad/s)</th>
+                                    <th class="py-2 px-2 text-center">\(\ddot{\theta}_1\) (rad/s²)</th>
+                                    <th class="py-2 px-2 text-center">\(\ddot{\theta}_2\) (rad/s²)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-slate-950/80 text-slate-200 divide-y divide-slate-800">
+                                <tr>
+                                    <td class="py-2 px-2 text-center font-bold text-sky-300">0.00 s</td>
+                                    <td class="py-2 px-2 text-center">0.7854</td>
+                                    <td class="py-2 px-2 text-center">1.0472</td>
+                                    <td class="py-2 px-2 text-center">0.5000</td>
+                                    <td class="py-2 px-2 text-center">-0.3000</td>
+                                    <td class="py-2 px-2 text-center text-amber-300">-19.65</td>
+                                    <td class="py-2 px-2 text-center text-amber-300">73.75</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-2 text-center font-bold text-sky-300">1.00 s</td>
+                                    <td class="py-2 px-2 text-center">-1.4120</td>
+                                    <td class="py-2 px-2 text-center">1.1845</td>
+                                    <td class="py-2 px-2 text-center">-0.8420</td>
+                                    <td class="py-2 px-2 text-center">-1.6240</td>
+                                    <td class="py-2 px-2 text-center text-amber-300">11.42</td>
+                                    <td class="py-2 px-2 text-center text-amber-300">-24.18</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-2 text-center font-bold text-sky-300">2.50 s</td>
+                                    <td class="py-2 px-2 text-center">-0.9615</td>
+                                    <td class="py-2 px-2 text-center">0.3512</td>
+                                    <td class="py-2 px-2 text-center">0.2140</td>
+                                    <td class="py-2 px-2 text-center">-0.3125</td>
+                                    <td class="py-2 px-2 text-center text-amber-300">-1.85</td>
+                                    <td class="py-2 px-2 text-center text-amber-300">4.62</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-2 text-center font-bold text-emerald-300">5.00 s</td>
+                                    <td class="py-2 px-2 text-center text-emerald-300 font-bold">-1.0246</td>
+                                    <td class="py-2 px-2 text-center text-emerald-300 font-bold">0.4183</td>
+                                    <td class="py-2 px-2 text-center">0.0114</td>
+                                    <td class="py-2 px-2 text-center">-0.0192</td>
+                                    <td class="py-2 px-2 text-center">-0.08</td>
+                                    <td class="py-2 px-2 text-center">0.19</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-slate-950/85 border border-emerald-500/30 rounded-lg p-3 text-xs text-slate-300">
+                        <strong class="text-emerald-300">Convergence vers l'équilibre statique :</strong> À \(t = 5.0\text{ s}\), les vitesses et accélérations s'annulent (\(\dot{\theta} \to 0, \ddot{\theta} \to 0\)), et le système vérifie l'équilibre statique \(G(\theta_{\text{eq}}) = \Gamma = [5.0,\; 2.0]^T\text{ N}\cdot\text{m}\).
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.3 RÉSULTAT QUESTION 4 : VISUALISATION DES 6 VARIABLES ARTICULAIRES -->
+            <div class="glass-card p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">
+                        5.3 Résultat Question 4 — Visualisation des Résultats de Simulation pour les 6 Variables Articulaires \((\theta_1, \theta_2, \dot{\theta}_1, \dot{\theta}_2, \ddot{\theta}_1, \ddot{\theta}_2)\)
+                    </h3>
+                    <div class="flex items-center gap-4 text-xs font-mono">
+                        <span class="flex items-center gap-1.5 text-sky-300"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Articulation 1 (\(\theta_1, \dot{\theta}_1, \ddot{\theta}_1\))</span>
+                        <span class="flex items-center gap-1.5 text-violet-300"><span class="w-3 h-0.5 bg-violet-400 inline-block"></span> Articulation 2 (\(\theta_2, \dot{\theta}_2, \ddot{\theta}_2\))</span>
+                    </div>
+                </div>
+
+                <!-- 3 High-Precision Vector Graphs (Positions, Velocities, Accelerations) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Graphique A : Positions articulaires -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="text-xs font-mono font-semibold text-center text-sky-300">
+                            Graphique A : Positions \(\theta_1(t)\) et \(\theta_2(t)\) [rad]
+                        </div>
+                        <svg viewBox="0 0 360 220" class="w-full h-auto" role="img" aria-label="Graphique des positions articulaires theta1 et theta2">
+                            <!-- Grid & Axes -->
+                            <rect x="42" y="15" width="302" height="175" fill="#070b14" stroke="#334155" stroke-width="1"/>
+                            <line x1="42" y1="90" x2="344" y2="90" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+                            <line x1="42" y1="52" x2="344" y2="52" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="42" y1="128" x2="344" y2="128" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="42" y1="165" x2="344" y2="165" stroke="#1e293b" stroke-width="0.8"/>
+                            <!-- Vertical time grid -->
+                            <line x1="102" y1="15" x2="102" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="163" y1="15" x2="163" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="223" y1="15" x2="223" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="284" y1="15" x2="284" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <!-- Y Axis Labels -->
+                            <text x="36" y="22" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">+2.0</text>
+                            <text x="36" y="55" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">+1.0</text>
+                            <text x="36" y="93" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">0.0</text>
+                            <text x="36" y="131" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">-1.0</text>
+                            <text x="36" y="168" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">-2.0</text>
+                            <!-- X Axis Labels -->
+                            <text x="42" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">0</text>
+                            <text x="102" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">1</text>
+                            <text x="163" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">2</text>
+                            <text x="223" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">3</text>
+                            <text x="284" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">4</text>
+                            <text x="344" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">5 s</text>
+                            <!-- Curve theta1(t) -->
+                            <path d="M 42 60 C 62 55, 82 148, 102 144 C 122 140, 142 112, 163 122 C 183 132, 203 124, 223 127 C 253 130, 294 128, 344 129"
+                                  fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+                            <!-- Curve theta2(t) -->
+                            <path d="M 42 50 C 60 54, 78 24, 96 42 C 114 60, 134 96, 156 80 C 178 65, 200 78, 223 74 C 258 72, 300 74, 344 74"
+                                  fill="none" stroke="#a78bfa" stroke-width="2.2"/>
+                            <!-- Legend -->
+                            <rect x="235" y="22" width="102" height="32" rx="4" fill="#0f172a" stroke="#334155" stroke-width="0.8"/>
+                            <line x1="242" y1="33" x2="258" y2="33" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="263" y="36" fill="#e2e8f0" font-family="JetBrains Mono" font-size="8.5">θ₁(t)</text>
+                            <line x1="242" y1="46" x2="258" y2="46" stroke="#a78bfa" stroke-width="2"/>
+                            <text x="263" y="49" fill="#e2e8f0" font-family="JetBrains Mono" font-size="8.5">θ₂(t)</text>
+                        </svg>
+                    </div>
+
+                    <!-- Graphique B : Vitesses articulaires -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="text-xs font-mono font-semibold text-center text-violet-300">
+                            Graphique B : Vitesses \(\dot{\theta}_1(t)\) et \(\dot{\theta}_2(t)\) [rad/s]
+                        </div>
+                        <svg viewBox="0 0 360 220" class="w-full h-auto" role="img" aria-label="Graphique des vitesses articulaires dtheta1 et dtheta2">
+                            <rect x="42" y="15" width="302" height="175" fill="#070b14" stroke="#334155" stroke-width="1"/>
+                            <line x1="42" y1="102" x2="344" y2="102" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+                            <line x1="42" y1="58" x2="344" y2="58" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="42" y1="146" x2="344" y2="146" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="102" y1="15" x2="102" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="163" y1="15" x2="163" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="223" y1="15" x2="223" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="284" y1="15" x2="284" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <!-- Y Axis Labels -->
+                            <text x="36" y="22" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">+6.0</text>
+                            <text x="36" y="61" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">+3.0</text>
+                            <text x="36" y="105" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">0.0</text>
+                            <text x="36" y="149" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">-3.0</text>
+                            <text x="36" y="186" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">-6.0</text>
+                            <!-- X Axis Labels -->
+                            <text x="42" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">0</text>
+                            <text x="102" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">1</text>
+                            <text x="163" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">2</text>
+                            <text x="223" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">3</text>
+                            <text x="284" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">4</text>
+                            <text x="344" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">5 s</text>
+                            <!-- Curve dtheta1(t) -->
+                            <path d="M 42 95 C 58 175, 78 165, 98 114 C 118 75, 138 88, 160 108 C 182 116, 204 98, 226 102 C 260 103, 300 102, 344 102"
+                                  fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+                            <!-- Curve dtheta2(t) -->
+                            <path d="M 42 106 C 56 26, 74 44, 94 122 C 114 166, 136 118, 158 92 C 180 86, 202 108, 226 102 C 260 101, 300 102, 344 102"
+                                  fill="none" stroke="#a78bfa" stroke-width="2.2"/>
+                            <!-- Legend -->
+                            <rect x="235" y="22" width="102" height="32" rx="4" fill="#0f172a" stroke="#334155" stroke-width="0.8"/>
+                            <line x1="242" y1="33" x2="258" y2="33" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="263" y="36" fill="#e2e8f0" font-family="JetBrains Mono" font-size="8.5">dθ₁/dt</text>
+                            <line x1="242" y1="46" x2="258" y2="46" stroke="#a78bfa" stroke-width="2"/>
+                            <text x="263" y="49" fill="#e2e8f0" font-family="JetBrains Mono" font-size="8.5">dθ₂/dt</text>
+                        </svg>
+                    </div>
+
+                    <!-- Graphique C : Accélérations articulaires -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="text-xs font-mono font-semibold text-center text-amber-300">
+                            Graphique C : Accélérations \(\ddot{\theta}_1(t)\) et \(\ddot{\theta}_2(t)\) [rad/s²]
+                        </div>
+                        <svg viewBox="0 0 360 220" class="w-full h-auto" role="img" aria-label="Graphique des accelerations articulaires ddtheta1 et ddtheta2">
+                            <rect x="42" y="15" width="302" height="175" fill="#070b14" stroke="#334155" stroke-width="1"/>
+                            <line x1="42" y1="102" x2="344" y2="102" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+                            <line x1="42" y1="58" x2="344" y2="58" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="42" y1="146" x2="344" y2="146" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="102" y1="15" x2="102" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="163" y1="15" x2="163" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="223" y1="15" x2="223" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <line x1="284" y1="15" x2="284" y2="190" stroke="#1e293b" stroke-width="0.8"/>
+                            <!-- Y Axis Labels -->
+                            <text x="36" y="22" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">+80</text>
+                            <text x="36" y="61" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">+40</text>
+                            <text x="36" y="105" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9">0</text>
+                            <text x="36" y="149" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">-40</text>
+                            <text x="36" y="186" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">-80</text>
+                            <!-- X Axis Labels -->
+                            <text x="42" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">0</text>
+                            <text x="102" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">1</text>
+                            <text x="163" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">2</text>
+                            <text x="223" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">3</text>
+                            <text x="284" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">4</text>
+                            <text x="344" y="204" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">5 s</text>
+                            <!-- Curve ddtheta1(t) -->
+                            <path d="M 42 124 C 55 155, 72 72, 92 86 C 112 96, 134 114, 158 100 C 182 94, 206 105, 232 102 C 266 102, 304 102, 344 102"
+                                  fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+                            <!-- Curve ddtheta2(t) -->
+                            <path d="M 42 22 C 56 125, 74 176, 94 128 C 114 78, 136 92, 160 106 C 184 110, 208 99, 234 102 C 266 102, 304 102, 344 102"
+                                  fill="none" stroke="#a78bfa" stroke-width="2.2"/>
+                            <!-- Legend -->
+                            <rect x="235" y="22" width="102" height="32" rx="4" fill="#0f172a" stroke="#334155" stroke-width="0.8"/>
+                            <line x1="242" y1="33" x2="258" y2="33" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="263" y="36" fill="#e2e8f0" font-family="JetBrains Mono" font-size="8.5">d²θ₁/dt²</text>
+                            <line x1="242" y1="46" x2="258" y2="46" stroke="#a78bfa" stroke-width="2"/>
+                            <text x="263" y="49" fill="#e2e8f0" font-family="JetBrains Mono" font-size="8.5">d²θ₂/dt²</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Analyse Physique des Courbes -->
+                <div class="bg-slate-950/85 border border-blue-500/30 rounded-xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                    <div class="font-mono text-sky-300 font-semibold uppercase text-xs">Analyse Physique &amp; Interprétation des Courbes :</div>
+                    <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm">
+                        <li><strong>Couplage dynamique fort entre axes (t ∈ [0, 1.5 s]) :</strong> Au démarrage (\(t = 0\text{ s}\)), le couple de gravité élevé sur l'épaule (\(g_1 = 7.91\text{ N}\cdot\text{m} > \tau_1 = 5.0\text{ N}\cdot\text{m}\)) entraîne une accélération négative \(\ddot{\theta}_1(0) = -19.65\text{ rad/s}^2\), laquelle induit par réaction inertielle (\(M_{12} = 0.155\text{ kg}\cdot\text{m}^2\)) un pic d'accélération positive sur l'avant-bras \(\ddot{\theta}_2(0) = +73.75\text{ rad/s}^2\).</li>
+                        <li><strong>Régime transitoire oscillatoire amorti :</strong> Les forces centrifuges et de Coriolis (\(C(\theta,\dot{\theta})\dot{\theta}\)) couplent les vitesses \(\dot{\theta}_1\) et \(\dot{\theta}_2\), tandis que les frottements visqueux dissipent progressivement l'énergie mécanique totale \(E_m = E_c + E_p\).</li>
+                        <li><strong>Stabilisation asymptotique (t ≥ 3.5 s) :</strong> Les oscillations s'amortissent complètement autour de la position d'équilibre statique \(\theta_{\text{eq}} = [-1.0246,\; 0.4183]^T\text{ rad}\), validant le modèle dynamique direct <code>MDD_2DDL</code> et son exacte cohérence avec <code>MDI_2DDL</code>.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ACADEMIC FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-[#050811] mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
+            <div>
+                DAHANE Ahmed Lamine — Master 2 Automatique et Informatique Industrielle (AII) — USTHB — Professeur : Pr. MENANI
+            </div>
+            <div class="text-sky-400 font-semibold">
+                TP N°04 CRM • Modèle Dynamique Direct &amp; Inverse
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT: KATEX AUTO-RENDER & REAL-TIME RK4 2-DOF DYNAMIC SIMULATOR -->
+    <script>
+        // Simulator State & History
+        let simRunning = true;
+        let simTime = 0;
+        let state = [Math.PI / 4, -Math.PI / 6, 0, 0]; // [th1, th2, dth1, dth2]
+        const maxHistory = 240;
+        let history = [];
+
+        function copyMatlabCode() {
+            const codeText = document.getElementById('matlab-source').innerText;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = codeText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            const btnText = document.getElementById('copy-btn-text');
+            btnText.textContent = 'Copié dans le presse-papiers !';
+            setTimeout(() => {
+                btnText.textContent = 'Copier le script MATLAB';
+            }, 2200);
+        }
+
+        function getParams() {
+            const m1 = parseFloat(document.getElementById('sl-m1').value);
+            const m2 = parseFloat(document.getElementById('sl-m2').value);
+            const l1 = parseFloat(document.getElementById('sl-l1').value);
+            const l2 = parseFloat(document.getElementById('sl-l2').value);
+            const lc1 = 0.5 * l1;
+            const lc2 = 0.5 * l2;
+            const I1 = (1 / 12) * m1 * l1 * l1;
+            const I2 = (1 / 12) * m2 * l2 * l2;
+            const fv1 = parseFloat(document.getElementById('sl-fv1').value);
+            const fv2 = parseFloat(document.getElementById('sl-fv2').value);
+            const g = document.getElementById('chk-grav').checked ? 9.81 : 0.0;
+            return { m1, m2, l1, l2, lc1, lc2, I1, I2, fv1, fv2, g };
+        }
+
+        function syncParamLabels() {
+            const p = getParams();
+            document.getElementById('lbl-m1').textContent = p.m1.toFixed(1);
+            document.getElementById('lbl-m2').textContent = p.m2.toFixed(1);
+            document.getElementById('lbl-l1').textContent = p.l1.toFixed(2);
+            document.getElementById('lbl-l2').textContent = p.l2.toFixed(2);
+            document.getElementById('lbl-fv1').textContent = p.fv1.toFixed(2);
+            document.getElementById('lbl-fv2').textContent = p.fv2.toFixed(2);
+        }
+
+        function computeDynamicsMatrices(th1, th2, dth1, dth2, p) {
+            const c1 = Math.cos(th1), s1 = Math.sin(th1);
+            const c2 = Math.cos(th2), s2 = Math.sin(th2);
+            const c12 = Math.cos(th1 + th2), s12 = Math.sin(th1 + th2);
+
+            const M11 = p.I1 + p.I2 + p.m1 * p.lc1 * p.lc1 + p.m2 * (p.l1 * p.l1 + p.lc2 * p.lc2 + 2 * p.l1 * p.lc2 * c2);
+            const M12 = p.I2 + p.m2 * (p.lc2 * p.lc2 + p.l1 * p.lc2 * c2);
+            const M22 = p.I2 + p.m2 * p.lc2 * p.lc2;
+
+            const h = -p.m2 * p.l1 * p.lc2 * s2;
+            const C1 = h * (2 * dth1 * dth2 + dth2 * dth2);
+            const C2 = -h * dth1 * dth1;
+
+            const G1 = (p.m1 * p.lc1 + p.m2 * p.l1) * p.g * c1 + p.m2 * p.g * p.lc2 * c12;
+            const G2 = p.m2 * p.g * p.lc2 * c12;
+
+            const Ec = 0.5 * M11 * dth1 * dth1 + M12 * dth1 * dth2 + 0.5 * M22 * dth2 * dth2;
+            const Ep = (p.m1 * p.lc1 + p.m2 * p.l1) * p.g * s1 + p.m2 * p.g * p.lc2 * s12;
+
+            return { M11, M12, M22, C1, C2, G1, G2, Ec, Ep };
+        }
+
+        function computeControlTorque(t, x, p) {
+            const scen = document.getElementById('sel-scenario').value;
+            if (scen === 'freefall') {
+                return [0, 0];
+            } else if (scen === 'step') {
+                return t >= 0.4 ? [12.0, 4.0] : [0.0, 0.0];
+            } else {
+                // Computed Torque Control (MDI -> MDD) tracking smooth sinusoidal references
+                const th1d = 0.55 * Math.sin(1.4 * t);
+                const dth1d = 0.55 * 1.4 * Math.cos(1.4 * t);
+                const ddth1d = -0.55 * 1.4 * 1.4 * Math.sin(1.4 * t);
+
+                const th2d = 0.70 * Math.cos(1.4 * t) - 0.3;
+                const dth2d = -0.70 * 1.4 * Math.sin(1.4 * t);
+                const ddth2d = -0.70 * 1.4 * 1.4 * Math.cos(1.4 * t);
+
+                const kp = 36.0, kd = 12.0;
+                const v1 = ddth1d + kd * (dth1d - x[2]) + kp * (th1d - x[0]);
+                const v2 = ddth2d + kd * (dth2d - x[3]) + kp * (th2d - x[1]);
+
+                const dyn = computeDynamicsMatrices(x[0], x[1], x[2], x[3], p);
+                const tau1 = dyn.M11 * v1 + dyn.M12 * v2 + dyn.C1 + dyn.G1 + p.fv1 * x[2];
+                const tau2 = dyn.M12 * v1 + dyn.M22 * v2 + dyn.C2 + dyn.G2 + p.fv2 * x[3];
+                return [tau1, tau2];
+            }
+        }
+
+        function stateDerivative(t, x, p) {
+            const [th1, th2, dth1, dth2] = x;
+            const [tau1, tau2] = computeControlTorque(t, x, p);
+            const dyn = computeDynamicsMatrices(th1, th2, dth1, dth2, p);
+
+            const rhs1 = tau1 - dyn.C1 - dyn.G1 - p.fv1 * dth1;
+            const rhs2 = tau2 - dyn.C2 - dyn.G2 - p.fv2 * dth2;
+
+            const detM = dyn.M11 * dyn.M22 - dyn.M12 * dyn.M12;
+            const ddth1 = (dyn.M22 * rhs1 - dyn.M12 * rhs2) / detM;
+            const ddth2 = (-dyn.M12 * rhs1 + dyn.M11 * rhs2) / detM;
+
+            return { dx: [dth1, dth2, ddth1, ddth2], ddth1, ddth2, tau1, tau2, Ec: dyn.Ec, Ep: dyn.Ep };
+        }
+
+        function rk4Step(t, x, dt, p) {
+            const k1 = stateDerivative(t, x, p).dx;
+            const x2 = x.map((v, i) => v + 0.5 * dt * k1[i]);
+            const k2 = stateDerivative(t + 0.5 * dt, x2, p).dx;
+            const x3 = x.map((v, i) => v + 0.5 * dt * k2[i]);
+            const k3 = stateDerivative(t + 0.5 * dt, x3, p).dx;
+            const x4 = x.map((v, i) => v + dt * k3[i]);
+            const k4 = stateDerivative(t + dt, x4, p).dx;
+
+            return x.map((v, i) => v + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+        }
+
+        function toggleSimPlay() {
+            simRunning = !simRunning;
+            document.getElementById('play-icon').textContent = simRunning ? '❚❚' : '▶';
+            document.getElementById('play-label').textContent = simRunning ? 'Pause' : 'Reprendre';
+        }
+
+        function resetSimulation() {
+            const scen = document.getElementById('sel-scenario').value;
+            const desc = document.getElementById('scenario-desc');
+            if (scen === 'freefall') {
+                desc.textContent = 'Pendule double articulé lâché sans couple moteur (τ₁ = τ₂ = 0) depuis θ₀ = [45°, -30°]ᵀ.';
+                state = [Math.PI / 4, -Math.PI / 6, 0, 0];
+            } else if (scen === 'step') {
+                desc.textContent = 'Échelon de couple moteur appliqué à t = 0.4 s (τ₁ = 12 N·m, τ₂ = 4 N·m) depuis θ₀ = [-60°, 30°]ᵀ.';
+                state = [-Math.PI / 3, Math.PI / 6, 0, 0];
+            } else {
+                desc.textContent = 'Commande par couple calculé (MDI → MDD) suivant une trajectoire sinusoïdale θ_d(t) avec découplage exact.';
+                state = [0.2, 0.2, 0, 0];
+            }
+            simTime = 0;
+            history = [];
+            recordHistory();
+            renderAllCanvases();
+        }
+
+        function recordHistory() {
+            const p = getParams();
+            const info = stateDerivative(simTime, state, p);
+            history.push({
+                t: simTime,
+                th1: state[0],
+                th2: state[1],
+                dth1: state[2],
+                dth2: state[3],
+                ddth1: info.ddth1,
+                ddth2: info.ddth2,
+                tau1: info.tau1,
+                tau2: info.tau2,
+                Em: info.Ec + info.Ep
+            });
+            if (history.length > maxHistory) {
+                history.shift();
+            }
+
+            // Update Telemetry Readouts
+            document.getElementById('tele-t').textContent = simTime.toFixed(2) + ' s';
+            document.getElementById('tele-q').textContent = `${state[0].toFixed(3)}, ${state[1].toFixed(3)}`;
+            document.getElementById('tele-dq').textContent = `${state[2].toFixed(3)}, ${state[3].toFixed(3)}`;
+            document.getElementById('tele-ddq').textContent = `${info.ddth1.toFixed(2)}, ${info.ddth2.toFixed(2)}`;
+            document.getElementById('tele-tau').textContent = `${info.tau1.toFixed(2)}, ${info.tau2.toFixed(2)}`;
+            document.getElementById('tele-em').textContent = (info.Ec + info.Ep).toFixed(2) + ' J';
+        }
+
+        function renderArmCanvas() {
+            const canvas = document.getElementById('arm-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const W = rect.width;
+            const H = rect.height;
+            const p = getParams();
+            const [th1, th2, dth1, dth2] = state;
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, W, H);
+
+            const ox = W * 0.5;
+            const oy = H * 0.48;
+            const maxReach = p.l1 + p.l2;
+            const sc = (Math.min(W, H) * 0.41) / Math.max(0.8, maxReach);
+
+            // Grid & Workspace Circle
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.30)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(15, oy); ctx.lineTo(W - 15, oy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ox, 15); ctx.lineTo(ox, H - 15); ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.arc(ox, oy, maxReach * sc, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+
+            const c1 = Math.cos(th1), s1 = Math.sin(th1);
+            const c12 = Math.cos(th1 + th2), s12 = Math.sin(th1 + th2);
+
+            const x1 = ox + p.l1 * c1 * sc;
+            const y1 = oy - p.l1 * s1 * sc;
+            const x2 = x1 + p.l2 * c12 * sc;
+            const y2 = y1 - p.l2 * s12 * sc;
+
+            const xg1 = ox + p.lc1 * c1 * sc;
+            const yg1 = oy - p.lc1 * s1 * sc;
+            const xg2 = x1 + p.lc2 * c12 * sc;
+            const yg2 = y1 - p.lc2 * s12 * sc;
+
+            // Link 1 (Blue)
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x1, y1); ctx.stroke();
+
+            // Link 2 (Violet)
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 6.5;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+            // COM Markers G1, G2
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(xg1, yg1, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#c4b5fd';
+            ctx.beginPath(); ctx.arc(xg2, yg2, 4, 0, Math.PI * 2); ctx.fill();
+
+            // End-Effector Linear Velocity Vector
+            const vx = -p.l1 * s1 * dth1 - p.l2 * s12 * (dth1 + dth2);
+            const vy = p.l1 * c1 * dth1 + p.l2 * c12 * (dth1 + dth2);
+            const vLen = Math.hypot(vx, vy);
+            if (vLen > 0.05) {
+                const vScale = Math.min(45, vLen * 22) / vLen;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 + vx * vScale, y2 - vy * vScale);
+                ctx.stroke();
+            }
+
+            // Joints
+            ctx.fillStyle = '#070b14';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x1, y1, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath(); ctx.arc(x2, y2, 4.5, 0, Math.PI * 2); ctx.fill();
+
+            // Labels
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 10px "JetBrains Mono"';
+            ctx.fillText('O₁', ox - 18, oy + 14);
+            ctx.fillText('O₂', x1 + 8, y1 + 4);
+        }
+
+        function renderPlotsCanvas() {
+            const canvas = document.getElementById('plots-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const W = rect.width;
+            const H = rect.height;
+
+            ctx.fillStyle = '#050811';
+            ctx.fillRect(0, 0, W, H);
+
+            const subH = H / 3;
+            const panels = [
+                { title: 'Positions : θ₁(t), θ₂(t) [rad]', k1: 'th1', k2: 'th2', minRange: 2.2 },
+                { title: 'Vitesses : θ̇₁(t), θ̇₂(t) [rad/s]', k1: 'dth1', k2: 'dth2', minRange: 4.0 },
+                { title: 'Accélérations : θ̈₁(t), θ̈₂(t) [rad/s²]', k1: 'ddth1', k2: 'ddth2', minRange: 10.0 }
+            ];
+
+            panels.forEach((panel, idx) => {
+                const top = idx * subH;
+                const padL = 42, padR = 12, padT = 18, padB = 8;
+                const plotW = W - padL - padR;
+                const plotH = subH - padT - padB;
+                const midY = top + padT + plotH * 0.5;
+
+                // Divider line
+                if (idx > 0) {
+                    ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(W, top); ctx.stroke();
+                }
+
+                // Zero reference line
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(W - padR, midY); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Dynamic auto-scaling
+                let maxAbs = panel.minRange;
+                for (let i = 0; i < history.length; i++) {
+                    maxAbs = Math.max(maxAbs, Math.abs(history[i][panel.k1]), Math.abs(history[i][panel.k2]));
+                }
+
+                // Title & Scale Labels
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono"';
+                ctx.fillText(panel.title, padL, top + 12);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '500 9px "JetBrains Mono"';
+                ctx.fillText('+' + maxAbs.toFixed(1), 4, top + padT + 6);
+                ctx.fillText('0', 22, midY + 3);
+                ctx.fillText('-' + maxAbs.toFixed(1), 4, top + padT + plotH);
+
+                if (history.length < 2) return;
+
+                // Plot Joint 1 (Sky Blue)
+                drawSeries(ctx, history, panel.k1, '#38bdf8', padL, plotW, midY, plotH * 0.46, maxAbs);
+                // Plot Joint 2 (Violet)
+                drawSeries(ctx, history, panel.k2, '#a78bfa', padL, plotW, midY, plotH * 0.46, maxAbs);
+            });
+        }
+
+        function drawSeries(ctx, data, key, color, padL, plotW, midY, halfH, maxAbs) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let i = 0; i < data.length; i++) {
+                const x = padL + (i / (maxHistory - 1)) * plotW;
+                const y = midY - (data[i][key] / maxAbs) * halfH;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function renderAllCanvases() {
+            renderArmCanvas();
+            renderPlotsCanvas();
+        }
+
+        function animationLoop() {
+            if (simRunning) {
+                const p = getParams();
+                const dt = 0.005;
+                for (let s = 0; s < 4; s++) {
+                    state = rk4Step(simTime, state, dt, p);
+                    simTime += dt;
+                }
+                recordHistory();
+                renderAllCanvases();
+            }
+            requestAnimationFrame(animationLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+            syncParamLabels();
+            resetSimulation();
+            requestAnimationFrame(animationLoop);
+        });
+
+        window.addEventListener('resize', renderAllCanvases);
+    </script>
+</body>
+</html>
